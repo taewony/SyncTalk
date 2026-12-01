@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111">
+  <title>PopTalk · Manager</title>
+  <link rel="stylesheet" href="/manager.css">
+</head>
+<body>
+  <main id="stage" aria-live="polite">
+    <div id="empty-hint">
+      <p class="hint-title">학습자의 메시지를 기다리는 중…</p>
+      <p class="hint-sub" id="guest-url"></p>
+    </div>
+    <div id="cluster"></div>
+  </main>
+
+  <header class="hud">
+    <div class="hud-group">
+      <span class="badge"><strong id="count">0</strong>명 참여</span>
+      <button id="copy-url" type="button" class="btn" title="참여 링크 복사">링크 복사</button>
+    </div>
+
+    <div class="hud-group">
+      <button id="toggle-poem" type="button" class="btn btn-poem" aria-pressed="false">
+        ♪ Poem 모드
+      </button>
+      <button id="play-all" type="button" class="btn" hidden>
+        ▶ 전체 합주
+      </button>
+      <button id="clear-all" type="button" class="btn btn-danger">
+        전체 지우기
+      </button>
+    </div>
+  </header>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/colors.js"></script>
+  <script src="/poem.js"></script>
+  <script src="/manager.js"></script>
+</body>
+</html>

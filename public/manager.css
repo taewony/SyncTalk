@@ -1,0 +1,181 @@
+* { box-sizing: border-box; margin: 0; }
+
+html, body {
+  height: 100%;
+  background: #111;
+  color: #fff;
+  font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+  overflow: hidden;
+  user-select: none;
+}
+
+#stage {
+  position: relative;
+  width: 100vw;
+  height: 100dvh;
+  background: radial-gradient(circle at 50% 50%, #1c1c1c 0%, #111 70%);
+}
+
+#empty-hint {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  gap: 10px;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+
+#empty-hint.hidden { opacity: 0; }
+
+.hint-title {
+  font-size: clamp(20px, 2.5vw, 32px);
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.35);
+}
+
+.hint-sub {
+  font-size: clamp(14px, 1.5vw, 20px);
+  color: rgba(255, 255, 255, 0.22);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+#cluster {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+/* 개별 학습자 말풍선 */
+.bubble {
+  position: absolute;
+  left: 0;
+  top: 0;
+  max-width: min(340px, 42vw);
+  padding: 16px 22px;
+  border-radius: 26px;
+  background: var(--bg, #ffd6e0);
+  color: #111;
+  font-size: clamp(18px, 2.1vw, 28px);
+  font-weight: 700;
+  line-height: 1.35;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+  cursor: pointer;
+  will-change: transform;
+  transition: box-shadow 0.2s ease, filter 0.2s ease;
+  animation: popIn 0.38s cubic-bezier(0.22, 1.4, 0.36, 1);
+}
+
+.bubble:hover {
+  filter: brightness(1.04);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.6), 0 0 0 3px rgba(255, 255, 255, 0.5);
+  z-index: 10;
+}
+
+.bubble.updated {
+  animation: pulsePop 0.32s cubic-bezier(0.22, 1.4, 0.36, 1);
+}
+
+.bubble.singing {
+  box-shadow: 0 0 0 6px rgba(255, 255, 255, 0.75), 0 16px 44px rgba(0, 0, 0, 0.65);
+  z-index: 20;
+}
+
+.bubble .close-badge {
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #111;
+  color: #fff;
+  font-size: 13px;
+  display: grid;
+  place-items: center;
+  opacity: 0;
+  transform: scale(0.7);
+  transition: opacity 0.15s, transform 0.15s;
+}
+
+.bubble:hover .close-badge {
+  opacity: 1;
+  transform: scale(1);
+}
+
+@keyframes popIn {
+  from { opacity: 0; scale: 0.4; }
+  to { opacity: 1; scale: 1; }
+}
+
+@keyframes pulsePop {
+  0% { scale: 1; }
+  45% { scale: 1.09; }
+  100% { scale: 1; }
+}
+
+/* 하단 플로팅 컨트롤 HUD */
+.hud {
+  position: fixed;
+  left: 20px;
+  right: 20px;
+  bottom: 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  pointer-events: none;
+  z-index: 50;
+}
+
+.hud-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  pointer-events: auto;
+}
+
+.badge {
+  padding: 10px 16px;
+  border-radius: 999px;
+  background: rgba(28, 28, 28, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(10px);
+  font-size: 14px;
+  color: #ccc;
+}
+
+.badge strong {
+  color: #fff;
+  font-weight: 700;
+}
+
+.btn {
+  padding: 10px 16px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 999px;
+  background: rgba(34, 34, 34, 0.9);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  backdrop-filter: blur(10px);
+  transition: background 0.15s, transform 0.1s, border-color 0.15s;
+}
+
+.btn:hover { background: #333; }
+.btn:active { transform: scale(0.96); }
+
+.btn-poem[aria-pressed="true"] {
+  background: #e53935;
+  border-color: #ff6f60;
+  color: #fff;
+}
+
+.btn-danger:hover {
+  background: rgba(229, 57, 53, 0.25);
+  border-color: rgba(229, 57, 53, 0.6);
+}
