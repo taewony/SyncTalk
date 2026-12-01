@@ -1,8 +1,8 @@
-# PopTalk 💬🎵
+# SyncTalk 💬🎵
 
 > **교실·세미나·공연 현장을 위한 실시간 인터랙티브 말풍선 전광판 & 한글 자모 신시사이저**
 
-**PopTalk**은 별도의 앱 설치나 회원가입 없이 학습자(Guest)가 모바일 웹 브라우저로 짧은 문장(최대 140자)을 전송하면, 발표자 화면(Host `/manager`) 중앙에 각 참여자 고유의 파스텔·네온 말풍선이 겹치지 않고 옹기종기 모여 실시간으로 표시되는 웹 애플리케이션입니다.  
+**SyncTalk**은 별도의 앱 설치나 회원가입 없이 학습자(Guest)가 모바일 웹 브라우저로 짧은 문장(최대 140자)을 전송하면, 발표자 화면(Host `/manager`) 중앙에 각 참여자 고유의 파스텔·네온 말풍선이 겹치지 않고 옹기종기 모여 실시간으로 표시되는 웹 애플리케이션입니다.  
 또한 **Poem 모드**를 활성화하면 입력된 한글 텍스트의 초성·중성·종성을 음계와 박자로 변환하여 브라우저 자체에서 다성부 멜로디로 연주할 수 있습니다.
 
 ---
@@ -44,7 +44,7 @@
 ## 📁 프로젝트 디렉터리 구조
 
 ```text
-poptalk/
+SyncTalk/
 ├── package.json            # 프로젝트 메타데이터 및 의존성(express, socket.io) 정의
 ├── server.js               # Express HTTP 서버 및 Socket.IO 실시간 상태 관리 백엔드
 └── public/
@@ -67,7 +67,7 @@ poptalk/
 
 ```bash
 git clone <repository-url>
-cd poptalk
+cd SyncTalk
 npm install
 
 ```
@@ -181,7 +181,7 @@ let poemMode = false;
 
 ### 1. `public/guest.js` & `public/guest.css` (학습자 인터페이스)
 
-* **영구 식별자 관리:** `localStorage.getItem('poptalk-guest-id')`를 조회해 없으면 `crypto.randomUUID()`로 ID를 생성합니다.
+* **영구 식별자 관리:** `localStorage.getItem('SyncTalk-guest-id')`를 조회해 없으면 `crypto.randomUUID()`로 ID를 생성합니다.
 * **편집 충돌 방지:** 사용자가 새로운 문장을 타이핑 중(`norm(input.value) !== synced`)일 때 서버로부터 `mine` 이벤트가 도착해도 입력창 내용을 덮어쓰지 않고 보호합니다.
 * **재접속 자동 복구:** 연결이 끊긴 뒤(`rejoined = true`) 재접속했을 때 서버에서 빈 상태(`!text`)가 내려오면, 클라이언트가 보관하던 `synced` 텍스트를 자동으로 재전송(`resend`)하여 전광판에 말풍선을 복원합니다.
 * **한글 IME 및 모바일 UX 최적화:**
