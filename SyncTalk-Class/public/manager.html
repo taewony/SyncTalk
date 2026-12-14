@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SyncTalk 교수 화면</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body class="host">
+  <section class="top">
+    <header>
+      <strong id="count">0명 제출</strong>
+      <span>학생 접속 주소: <b id="url"></b></span>
+      <a href="/export.csv">수업 기록 CSV 저장</a>
+    </header>
+    <main id="grid"></main>
+  </section>
+  <form id="form" class="composer">
+    <div class="row">
+      <button type="button" id="target">받는 사람: 전체</button>
+      <span id="last"></span>
+    </div>
+    <textarea id="text" maxlength="8000" placeholder="학생에게 보낼 메시지 (Ctrl+Enter 전송, 이미지 붙여넣기 가능)"></textarea>
+    <div class="row">
+      <input type="file" id="file" accept="image/*,.csv,.txt,.py">
+      <button type="button" id="attached"></button>
+      <span id="status" role="status"></span>
+      <button class="send">보내기</button>
+    </div>
+  </form>
+  <dialog id="zoom"></dialog>
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/colors.js"></script>
+  <script src="/common.js"></script>
+  <script src="/manager.js"></script>
+</body>
+</html>

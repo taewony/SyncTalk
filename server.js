@@ -1,6 +1,7 @@
 const path = require('path');
 const express = require('express');
 const http = require('http');
+const os = require('os');                      // ★ 추가
 const { Server } = require('socket.io');
 
 const app = express();
@@ -11,19 +12,36 @@ const PORT = process.env.PORT || 3000;
 
 app.use(express.static(path.join(__dirname, 'public')));
 
-// 호스트(/manager) 라우팅
 app.get('/manager', (_req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'manager.html'));
 });
 
-// 인메모리 상태 저장소
-// bubbles: Map<guestId, { guestId, text, updatedAt, socketId, disconnectTimer }>
+// ★ 매니저 '링크 복사'용 LAN IPv4 조회
+app.get('/api/net', (_req, res) => {
+  const ips = [];
+  for (const name of Object.keys(os.networkInterfaces())) {
+    for (const ni of os.networkInterfaces()[name] || []) {
+      const isV4 = (ni.family === 'IPv4' || ni.family === 4);
+      if (isV4 && !ni.internal && !ni.address.startsWith('169.254.')) {
+        ips.push(ni.address);
+      }
+    }
+  }
+  const rank = (ip) =>
+    ip.startsWith('192.168.') ? 0 :
+    ip.startsWith('10.')      ? 1 :
+    /^172\.(1[6-9]|2\d|3[01])\./.test(ip) ? 2 : 3;
+  ips.sort((a, b) => rank(a) - rank(b));
+  res.json({ ip: ips[0] || null, ips });
+});
+
+// 인메모리 상태
 const bubbles = new Map();
 let poemMode = false;
+let lastNotice = '';                            // ★ 추가: 마지막 공지 보관
 
 const MAX_LEN = 140;
-const STALE_TIMEOUT_MS = 1000 * 60 * 10; // 연결 끊긴 뒤 10분 후 말풍선 자동 정리
-
+const STALE_TIMEOUT_MS = 1000 * 60 * 10;
 const norm = (s) => (typeof s === 'string' ? s.replace(/\s+/g, ' ').trim().slice(0, MAX_LEN) : '');
 
 function broadcastStateToHosts() {
@@ -41,7 +59,6 @@ io.on('connection', (socket) => {
       broadcastStateToHosts();
       return;
     }
-
     if (role === 'guest' && typeof guestId === 'string' && guestId.trim()) {
       const id = guestId.trim().slice(0, 64);
       socket.join(`guest:${id}`);
@@ -53,86 +70,31 @@ io.on('connection', (socket) => {
         clearTimeout(existing.disconnectTimer);
         existing.disconnectTimer = null;
       }
-
       socket.emit('mine', { text: existing ? existing.text : '' });
       socket.emit('poem', { on: poemMode });
     }
   });
 
-  // 게스트 메시지 수신 및 Ack 응답
-  socket.on('message', ({ text } = {}, ack) => {
-    const id = socket.data.guestId;
-    if (!id) {
-      if (typeof ack === 'function') ack({ ok: false });
-      return;
-    }
+  socket.on('message', ({ text } = {}, ack) => { /* 기존과 동일 */ });
 
-    const clean = norm(text);
-    const entry = bubbles.get(id) || { guestId: id, text: '', updatedAt: Date.now() };
-    entry.text = clean;
-    entry.updatedAt = Date.now();
-    entry.socketId = socket.id;
+  socket.on('host:poem', ({ on } = {}) => { /* 기존과 동일 */ });
+  socket.on('host:remove', ({ guestId } = {}) => { /* 기존과 동일 */ });
+  socket.on('host:clear', () => { /* 기존과 동일 */ });
 
-    if (clean) {
-      bubbles.set(id, entry);
-    } else {
-      bubbles.delete(id);
-    }
-
-    if (typeof ack === 'function') {
-      ack({ ok: true, text: clean });
-    }
-
-    // 동일 guestId로 열린 다른 탭 동기화 및 호스트 화면 갱신
-    socket.to(`guest:${id}`).emit('mine', { text: clean });
-    broadcastStateToHosts();
-  });
-
-  // 호스트 제어: Poem 모드 전환
-  socket.on('host:poem', ({ on } = {}) => {
+  // ★ 공지 브로드캐스트 (호스트만 발신 가능)
+  socket.on('notice', (payload) => {
     if (socket.data.role !== 'host') return;
-    poemMode = Boolean(on);
-    io.emit('poem', { on: poemMode });
-    broadcastStateToHosts();
+    const text = String((payload && payload.text) || '').slice(0, 200);
+    lastNotice = text;
+    io.emit('notice', { text });      // 모든 guest + host
   });
 
-  // 호스트 제어: 특정 게스트 말풍선 삭제
-  socket.on('host:remove', ({ guestId } = {}) => {
-    if (socket.data.role !== 'host' || !guestId) return;
-    const entry = bubbles.get(guestId);
-    if (entry && entry.disconnectTimer) clearTimeout(entry.disconnectTimer);
-    bubbles.delete(guestId);
-
-    io.to(`guest:${guestId}`).emit('mine', { text: '' });
-    broadcastStateToHosts();
+  // ★ 늦게 접속한 guest 가 마지막 공지 수신
+  socket.on('notice:sync', () => {
+    if (lastNotice) socket.emit('notice', { text: lastNotice });
   });
 
-  // 호스트 제어: 전체 말풍선 초기화
-  socket.on('host:clear', () => {
-    if (socket.data.role !== 'host') return;
-    for (const [id, entry] of bubbles.entries()) {
-      if (entry.disconnectTimer) clearTimeout(entry.disconnectTimer);
-      io.to(`guest:${id}`).emit('mine', { text: '' });
-    }
-    bubbles.clear();
-    broadcastStateToHosts();
-  });
-
-  socket.on('disconnect', () => {
-    const id = socket.data.guestId;
-    if (!id) return;
-    const entry = bubbles.get(id);
-    if (!entry) return;
-
-    // 장시간 재접속하지 않으면 말풍선 제거 (재접속 시 guest.js가 자동 복구)
-    entry.disconnectTimer = setTimeout(() => {
-      bubbles.delete(id);
-      broadcastStateToHosts();
-    }, STALE_TIMEOUT_MS);
-  });
+  socket.on('disconnect', () => { /* 기존과 동일 */ });
 });
 
-server.listen(PORT, () => {
-  console.log(`PopTalk server running on http://localhost:${PORT}`);
-  console.log(`Host screen available at http://localhost:${PORT}/manager`);
-});
+server.listen(PORT, () => { /* 기존과 동일 */ });

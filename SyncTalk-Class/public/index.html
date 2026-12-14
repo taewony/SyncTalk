@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
+  <title>SyncTalk 수업 참여</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body class="student">
+  <main id="feed" aria-live="polite"></main>
+  <form id="form" class="composer">
+    <input id="name" maxlength="30" placeholder="학번 이름" required>
+    <textarea id="text" maxlength="8000" placeholder="학습 내용, 파이썬 코드, 분석 결과 (Ctrl+Enter 전송, 그래프 붙여넣기 가능)"></textarea>
+    <div class="row">
+      <input type="file" id="file" accept="image/*,.csv,.txt,.py">
+      <button type="button" id="attached"></button>
+      <span id="status" role="status"></span>
+      <button class="send">보내기</button>
+    </div>
+  </form>
+  <dialog id="zoom"></dialog>
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/common.js"></script>
+  <script src="/guest.js"></script>
+</body>
+</html>

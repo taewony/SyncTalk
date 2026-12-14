@@ -64,6 +64,27 @@
     update();
   });
 
+  // ★ 공지 배너 수신
+  const noticeEl = document.getElementById('notice');
+  if (noticeEl) {
+    socket.on('notice', ({ text } = {}) => {
+      const t = String(text || '').trim();
+      if (!t) {
+        noticeEl.classList.remove('show');
+        noticeEl.textContent = '';
+        form.style.translate = '';
+        return;
+      }
+      noticeEl.textContent = t;
+      noticeEl.classList.add('show');
+      requestAnimationFrame(() => {
+        const h = noticeEl.getBoundingClientRect().height + 16;
+        form.style.translate = '0 ' + (-h) + 'px';
+      });
+    });
+    socket.emit('notice:sync');    // 늦은 접속 시 마지막 공지 받기
+  }
+  
   // Single message, no line breaks: Enter sends.
   input.addEventListener('keydown', (e) => {
     if (e.key === 'Enter' && !e.isComposing) {

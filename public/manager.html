@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#111">
-  <title>PopTalk · Manager</title>
+  <title>SyncTalk · Manager</title>
   <link rel="stylesheet" href="/manager.css">
 </head>
 <body>
@@ -35,9 +35,20 @@
     </div>
   </header>
 
+  <!-- ★ 하단 공지 입력 (2줄) -->
+  <form id="notice-form" autocomplete="off">
+    <textarea id="notice-input" rows="2" maxlength="200"
+      placeholder="공지사항을 입력하세요 — 모든 학습자 화면 하단에 2줄로 표시됩니다 (Enter 전송 / Shift+Enter 줄바꿈)"></textarea>
+    <div class="notice-btns">
+      <button type="submit" class="btn">공지 보내기</button>
+      <button type="button" id="notice-clear" class="btn btn-danger">공지 내리기</button>
+    </div>
+  </form>
+
   <script src="/socket.io/socket.io.js"></script>
   <script src="/colors.js"></script>
   <script src="/poem.js"></script>
   <script src="/manager.js"></script>
+  <script src="/manager-notice.js"></script>
 </body>
 </html>

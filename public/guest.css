@@ -80,3 +80,20 @@ button:disabled { opacity: .25; cursor: default; }
   60% { transform: translateX(-4px); }
   80% { transform: translateX(4px); }
 }
+
+/* ── 공지 배너 (2줄) ─────────────────────────────── */
+#notice{
+  position: fixed;
+  left: 8px; right: 8px; bottom: 8px;
+  z-index: 9999;
+  display: none;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: rgba(255, 214, 102, .97);
+  color: #111;
+  font-size: 15px; line-height: 1.35;
+  white-space: pre-wrap; word-break: break-word;
+  box-shadow: 0 8px 28px rgba(0,0,0,.45);
+  pointer-events: none;
+}
+#notice.show{ display: block; }

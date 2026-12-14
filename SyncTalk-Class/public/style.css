@@ -1,0 +1,34 @@
+:root { --ink: #17243a; --board: #e9eef3; --paper: #fff; --line: #c5d0dc; --accent: #1d5fd1; }
+* { box-sizing: border-box; margin: 0; }
+body { height: 100dvh; display: grid; background: var(--board); color: var(--ink); font: 15px/1.45 Pretendard, "Malgun Gothic", sans-serif; }
+body.host { grid-template-rows: minmax(0, 4fr) minmax(150px, 1fr); }
+body.student { grid-template-rows: minmax(0, 3fr) minmax(230px, 2fr); }
+button, input, textarea { font: inherit; color: inherit; }
+button { padding: 3px 9px; border: 1px solid var(--line); border-radius: 5px; background: var(--paper); cursor: pointer; }
+button:empty { display: none; }
+.top { display: flex; flex-direction: column; min-height: 0; padding: 8px; gap: 8px; }
+header { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; }
+header a { margin-left: auto; color: var(--accent); }
+#grid { flex: 1; min-height: 0; overflow: auto; display: grid; gap: 8px; grid-template-columns: repeat(5, minmax(0, 1fr)); grid-auto-rows: calc((100% - 16px) / 3); }
+.card { display: flex; flex-direction: column; min-height: 0; gap: 4px; padding: 6px 8px; background: var(--paper); border: 1px solid var(--line); border-top: 6px solid var(--accent); border-radius: 6px; }
+.card.fresh { outline: 3px solid var(--accent); }
+.card h3 { display: flex; justify-content: space-between; font-size: 15px; }
+time { font-weight: 400; font-size: 12px; }
+.body { flex: 1; min-height: 0; overflow: auto; }
+pre { white-space: pre-wrap; overflow-wrap: anywhere; font: 13px/1.45 D2Coding, Consolas, monospace; }
+.body img { display: block; max-width: 100%; }
+.actions { display: flex; flex-wrap: wrap; gap: 3px; font-size: 12px; }
+.seat { display: grid; place-items: center; border: 2px dashed var(--line); border-radius: 6px; }
+.composer { display: flex; flex-direction: column; min-height: 0; gap: 6px; padding: 8px; background: var(--paper); border-top: 3px solid var(--ink); }
+.composer textarea { flex: 1; min-height: 0; resize: none; }
+.composer textarea, #name { padding: 6px 8px; border: 1px solid var(--line); border-radius: 5px; }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+#last { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.send { margin-left: auto; padding: 6px 24px; background: var(--accent); border-color: var(--accent); color: #fff; }
+#feed { overflow: auto; padding: 8px; }
+#feed .card { max-height: 80%; margin-bottom: 8px; }
+#feed .card button { align-self: flex-start; }
+#feed .share { border-top-color: #0e8a6a; }
+dialog { margin: auto; width: min(960px, 94vw); max-height: 90dvh; padding: 16px; overflow: auto; border: 0; border-radius: 8px; color: var(--ink); }
+dialog pre { font-size: 18px; margin: 8px 0; }
+@media (max-width: 900px) { #grid { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 220px; } }

@@ -179,3 +179,27 @@ html, body {
   background: rgba(229, 57, 53, 0.25);
   border-color: rgba(229, 57, 53, 0.6);
 }
+
+/* ── 공지 입력창 (하단 2줄) ─────────────────────────── */
+#notice-form{
+  position: fixed;
+  left: 12px; right: 12px;
+  bottom: 12px;                /* HUD가 하단에 겹치면 76px 정도로 올리세요 */
+  z-index: 40;
+  display: flex; gap: 8px; align-items: stretch;
+  padding: 10px;
+  border-radius: 14px;
+  background: rgba(18,18,20,.94);
+  border: 1px solid rgba(255,255,255,.12);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 10px 30px rgba(0,0,0,.45);
+}
+#notice-form textarea{
+  flex: 1 1 auto; resize: none; min-height: 44px;
+  padding: 10px 12px; border-radius: 10px;
+  border: 1px solid rgba(255,255,255,.14);
+  background: rgba(255,255,255,.06);
+  color: inherit; font: inherit; line-height: 1.35;
+}
+#notice-form textarea:focus{ outline: 2px solid #ffd666; outline-offset: 1px; }
+.notice-btns{ display: flex; flex-direction: column; gap: 6px; }
